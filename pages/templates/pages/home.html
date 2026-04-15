@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% load static %}
+{% load image_fallbacks %}
+{% load navigation_tags %}
+
+{% block title %}{{ ui.home_page_title }} | {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<!--================ Start Home Banner Area =================-->
+    <section class="home_banner_area">
+      {% get_image_with_fallback hero.background_image 'hero' as hero_bg %}
+      <div class="banner_inner dynamic-hero-bg" style="--hero-bg-image: url('{{ hero_bg }}');">
+        <div class="container">
+          <div class="row">
+            <div class="col-lg-12">
+              <div class="banner_content text-center">
+                <p class="text-uppercase">{{ hero.subtitle }}</p>
+                <h2 class="text-uppercase mt-4 mb-5">{{ hero.title }}</h2>
+                <div>
+                  <a href="{% url 'pages:about' %}" class="primary-btn2 mb-3 mb-sm-0">{{ ui.btn_about_label }}</a>
+                  <a href="{% url 'pages:courses' %}" class="primary-btn ml-sm-3 ml-0">{{ ui.btn_courses_label }}</a>
+                </div>
+              </div>
+              
+              <!-- Floating Widgets -->
+              <div class="floating-widgets-container">
+                {% for widget in floating_widgets %}
+                <a href="{{ widget.get_widget_url }}">
+                  <div class="floating-widget-link primary-btn2 widget-content {{ widget.background_color_class }}">
+                    <h4>{{ widget.title }}</h4>
+                    <p>{{ widget.description }}</p>
+                  </div>
+                </a>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!--================ End Home Banner Area =================-->
+
+    <!--================ Start Feature Area =================-->
+    <section class="feature_area section_gap_top">
+      <div class="container">
+        <div class="row justify-content-center">
+          <div class="col-lg-5">
+            <div class="main_title">
+              <h2 class="mb-3">{{ sections.features_title.title }}</h2>
+              <p>{{ sections.features_title.sub_title }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          {% for feat in features %}
+          <div class="col-lg-4 col-md-6">
+            <div class="single_feature">
+              <div class="icon"><span class="{{ feat.icon_class }}"></span></div>
+              <div class="desc">
+                <h4 class="mt-3 mb-2">{{ feat.title }}</h4>
+                <p>{{ feat.sub_title }}</p>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    <!--================ End Feature Area =================-->
+
+    <!--================ Start Popular Courses Area =================-->
+    <div class="popular_courses">
+      <div class="container">
+        <div class="row justify-content-center">
+          <div class="col-lg-5">
+            <div class="main_title">
+              <h2 class="mb-3">{{ sections.featured_programs.title }}</h2>
+              <p>{{ sections.featured_programs.sub_title }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-lg-12">
+            <div class="owl-carousel active_course">
+              {% for course in featured_courses %}
+              <div class="single_course">
+                <div class="course_head media-frame-md">
+                  <img class="img-fluid media-fit-cover" src="{% get_image_with_fallback course.image 'course' course.title %}" alt="{{ course.title }}" />
+                </div>
+                <div class="course_content">
+                  <span class="tag mb-4 d-inline-block">{{ course.faculty.name }}</span>
+                  <h4 class="mb-3"><a href="{% url 'pages:course_detail' course.slug %}">{{ course.title }}</a></h4>
+                  <p>{{ course.summary|truncatewords:20 }}</p>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        <div class="row justify-content-center mt-5">
+          <div class="col-lg-12 text-center">
+            <a href="{% url 'pages:courses' %}" class="primary-btn">{{ ui.btn_view_more_courses }}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!--================ End Popular Courses Area =================-->
+
+    <!--================ Start Trainers Area =================-->
+    <section class="trainer_area section_gap_top">
+      <div class="container">
+        <div class="row justify-content-center">
+          <div class="col-lg-5">
+            <div class="main_title">
+              <h2 class="mb-3">{{ sections.faculty_header_title.title }}</h2>
+              <p>{{ sections.faculty_header_title.sub_title }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="row justify-content-center">
+          {% for member in home_faculty %}
+          <div class="col-lg-3 col-md-6 col-sm-12 mb-4">
+            <div class="single-trainer h-100 d-flex flex-column">
+              <div class="thumb d-flex justify-content-center mb-3 media-frame-sm">
+                <img class="img-fluid media-fit-cover" src="{% get_image_with_fallback member.image 'faculty' member.name %}" alt="{{ member.name }}" />
+              </div>
+              <div class="meta-text text-center flex-grow-1 d-flex flex-column">
+                <h4>{{ member.name }}</h4>
+                <p class="designation">{{ member.designation }}</p>
+                <div class="mb-3 flex-grow-1"><p>{{ member.short_bio|truncatewords:15 }}</p></div>
+                <div class="social-links mt-auto">
+                  {% if member.facebook_url %}<a href="{{ member.facebook_url }}"><i class="ti-facebook"></i></a>{% endif %}
+                  {% if member.linkedin_url %}<a href="{{ member.linkedin_url }}"><i class="ti-linkedin"></i></a>{% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    <!--================ End Trainers Area =================-->
+
+    <!--================ Start Registration Area =================-->
+    <div class="section_gap registration_area">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-lg-7">
+            <div class="row clock_sec clockdiv" id="clockdiv">
+              <div class="col-lg-12">
+                <h1 class="mb-3">{{ ui.registration_title }}</h1>
+                <p>{{ ui.registration_subtitle }}</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4 offset-lg-1">
+            <div class="register_form">
+              <h3>{{ ui.contact_now_title }}</h3>
+              <p>{{ ui.contact_now_subtitle }}</p>
+              <div class="text-center mt-4">
+                <a href="{% url 'pages:contact' %}" class="primary-btn">{{ ui.btn_contact_now }}</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!--================ End Registration Area =================-->
+
+    <!--================ Start Partners Area =================-->
+    <section class="partners_area section_gap">
+      <div class="container">
+        <div class="row justify-content-center">
+          <div class="col-lg-5">
+            <div class="main_title kvc-partners-heading">
+              <h2 class="mb-3">{{ sections.partners.title }}</h2>
+              <p>{{ sections.partners.sub_title }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="row justify-content-center">
+          <div class="col-lg-12">
+            <div class="partners_slider owl-carousel kvc-partners-slider">
+              {% for partner in partners %}
+              <div class="single_partner">
+                <div class="partner-item kvc-partner-card">
+                  <div class="partner-logo-image media-frame-xs media-center">
+                    <img src="{% get_image_with_fallback partner.logo 'partner' partner.name %}" alt="{{ partner.name }}" class="partner-logo media-fit-contain">
+                  </div>
+                  <div class="partner-logo-text">{{ partner.name }}</div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!--================ End Partners Area =================-->
+
+    {% if campus_stats %}
+    <section class="section_gap_top section_gap_bottom">
+      <div class="container">
+        <div class="row justify-content-center">
+          <div class="col-lg-6">
+            <div class="main_title">
+              <h2 class="mb-3">{{ ui_global.home_stats_title }}</h2>
+              <p>{{ ui_global.home_stats_subtitle }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="kvc-stat-grid">
+          {% for stat in campus_stats %}
+          <div class="kvc-stat-card">
+            {% if stat.icon_class %}<div class="mb-2"><i class="{{ stat.icon_class }}"></i></div>{% endif %}
+            <div class="kvc-stat-value">{{ stat.value }}</div>
+            <p class="mb-0">{{ stat.title }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if faq_items %}
+    <section class="section_gap_bottom">
+      <div class="container">
+        <div class="row justify-content-center">
+          <div class="col-lg-6">
+            <div class="main_title">
+              <h2 class="mb-3">{{ ui_global.home_faq_title }}</h2>
+              <p>{{ ui_global.home_faq_subtitle }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          {% for faq in faq_items|slice:":6" %}
+          <div class="col-lg-6">
+            <div class="kvc-faq-item">
+              <h5>{{ faq.question }}</h5>
+              <p class="mb-0">{{ faq.answer }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+          {% for cta in primary_ctas|slice:":1" %}
+          {% resolve_nav_url cta.url_name as cta_url %}
+          <a href="{{ cta_url }}" class="primary-btn">{{ cta.title }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+{% endblock %}

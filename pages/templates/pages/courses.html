@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load static %}
+{% load image_fallbacks %}
+
+{% block title %}{{ current_page.title }} | {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<section class="banner_area">
+  {% get_image_with_fallback hero.background_image 'hero' as hero_bg %}
+  <div class="banner_inner d-flex align-items-center dynamic-hero-bg"
+       style="--hero-bg-image: url('{{ hero_bg }}');">
+    <div class="overlay"></div>
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-6">
+          <div class="banner_content text-center">
+            <h2>{{ current_page.title }}</h2>
+            <div class="page_link">
+              <a href="{% url 'pages:home' %}">{{ breadcrumbs.home }}</a>
+              <a href="{% url 'pages:courses' %}">{{ breadcrumbs.current }}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="course-search-section section_gap_top">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <form method="GET" action="." class="search-form">
+          <div class="input-group">
+            <input type="text" name="q" value="{{ search_query }}" 
+                   class="form-control search-input" 
+                   placeholder="{{ ui.search_placeholder }}">
+            <div class="input-group-append">
+              <button class="btn btn-search" type="submit">
+                <i class="ti-search"></i> {{ ui.search_button }}
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="popular_courses section_gap_bottom">
+  <div class="container">
+    {% if search_query %}
+    <div class="alert alert-info">
+      Showing results for: <strong>"{{ search_query }}"</strong>
+      <a href="." class="float-right">Clear search</a>
+    </div>
+    {% endif %}
+    <div class="row">
+      {% for program in programs %}
+      <div class="col-lg-4 col-md-6 mb-4">
+        <div class="single_course h-100 d-flex flex-column">
+          <div class="course_head media-frame-md">
+            <img class="img-fluid media-fit-cover" src="{{ program.image|image_fallback:'course' }}" alt="{{ program.title }}">
+          </div>
+          <div class="course_content p-4 flex-grow-1 d-flex flex-column">
+            <span class="tag mb-3 d-inline-block">{{ program.faculty.name }}</span>
+            <h4 class="mb-3 flex-grow-1">
+              <a href="{% url 'pages:course_detail' program.slug %}">{{ program.title }}</a>
+            </h4>
+            <p class="flex-grow-1">{{ program.summary }}</p>
+            <div class="course_meta d-flex justify-content-between mt-auto pt-3 border-top">
+                <span><i class="ti-time"></i> {{ program.duration }}</span>
+                <a href="{% url 'pages:course_detail' program.slug %}" class="text-primary">
+                    {{ ui.view_details }}
+                </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center">
+          <p>{{ ui.no_results }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

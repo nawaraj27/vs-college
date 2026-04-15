@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+{% load static %}
+{% load image_fallbacks %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<!--================Home Banner Area =================-->
+    <section class="banner_area">
+      {% get_image_with_fallback hero.background_image 'hero' as hero_bg %}
+      <div class="banner_inner d-flex align-items-center dynamic-hero-bg"
+           style="--hero-bg-image: url('{{ hero_bg }}');">
+        <div class="overlay"></div>
+        <div class="container">
+          <div class="row justify-content-center">
+            <div class="col-lg-6">
+              <div class="banner_content text-center">
+                <h2>{{ hero.title }}</h2>
+                <div class="page_link">
+                  <a href="{% url 'pages:home' %}">{{ section_labels.home_breadcrumb }}</a>
+                  <a href="{% url 'pages:contact' %}">{{ hero.title }}</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!--================End Home Banner Area =================-->
+
+    <!--================Contact Area =================-->
+    <section class="contact_area section_gap">
+      <div class="container">
+        <div class="row justify-content-center">
+          <div class="col-lg-8">
+            <div class="main_title">
+              <h2 class="mb-3">{{ page_content.main_title }}</h2>
+              <p>
+                {{ page_content.main_subtitle }}
+              </p>
+            </div>
+          </div>
+        </div>
+        {% if site.map_embed_url %}
+        <div class="map-responsive mb-4">
+          <iframe
+            src="{{ site.map_embed_url }}"
+            width="100%"
+            height="420"
+            class="kvc-map-frame"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+        {% else %}
+        <div class="alert alert-info mb-4">
+          Map is not configured yet. Please set `map_embed_url` in Site Configuration.
+        </div>
+        {% endif %}
+        <div class="contact-page-container">
+          <div class="contact-content">
+            <div class="contact-card">
+              <div class="contact-card-header">
+                <h3>{{ section_labels.contact_info_title }}</h3>
+              </div>
+              <div class="contact-list">
+                {% for info in contact_info %}
+                <div class="contact-list-item">
+                  <div class="info-details">
+                    <h4>{{ info.section_title }}</h4>
+                    {% if info.institution_name %}<h5>{{ info.institution_name }}</h5>{% endif %}
+                    {% if info.address_line1 %}<p>{{ info.address_line1 }}</p>{% endif %}
+                    {% if info.address_line2 %}<p>{{ info.address_line2 }}</p>{% endif %}
+                    {% if info.phone_number %}<h5><a href="tel:{{ info.phone_number }}">{{ info.phone_number }}</a></h5>{% endif %}
+                    {% if info.phone_label %}<p>{{ info.phone_label }}</p>{% endif %}
+                    {% if info.phone_label %}<p>{% if section_labels.general_inquiries %}{{ section_labels.general_inquiries }}{% else %}General Inquiries{% endif %}</p>{% endif %}
+                    {% if info.phone_label %}<p>{{ section_labels.office_hours }}</p>{% endif %}
+                    {% if info.email_address %}<h5><a href="mailto:{{ info.email_address }}">{{ info.email_address }}</a></h5>{% endif %}
+                    {% if info.email_label %}<p>{{ info.email_label }}</p>{% endif %}
+                    {% if info.additional_email %}<p>{{ info.additional_email }}</p>{% endif %}
+                    {% if info.additional_email_label %}<p>{{ info.additional_email_label }}</p>{% endif %}
+                    {% if info.office_hours_title %}<h4>{{ info.office_hours_title }}</h4>{% endif %}
+                    {% if info.office_days %}<p>{{ info.office_days }}</p>{% endif %}
+                    {% if info.office_time %}<p>{{ info.office_time }}</p>{% endif %}
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          
+          <div class="contact-form-wrapper">
+              <div class="form-header">
+                <h3>{{ form_content.form_title }}</h3>
+                <p>{{ form_content.form_subtitle }}</p>
+              </div>
+              <form
+                class="contact-form"
+                action="{% url 'pages:contact' %}"
+                method="post"
+                id="contactForm"
+                novalidate="novalidate"
+              >
+                {% csrf_token %}
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label for="name">{{ form_content.name_label }}</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="name"
+                        name="name"
+                        placeholder="{{ form_content.name_placeholder }}"
+                        required=""
+                      />
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label for="email">{{ form_content.email_label }}</label>
+                      <input
+                        type="email"
+                        class="form-control"
+                        id="email"
+                        name="email"
+                        placeholder="{{ form_content.email_placeholder }}"
+                        required=""
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label for="phone">{{ form_content.phone_label }}</label>
+                      <input
+                        type="tel"
+                        class="form-control"
+                        id="phone"
+                        name="phone"
+                        placeholder="{{ form_content.phone_placeholder }}"
+                      />
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label for="subject">{{ form_content.subject_label }}</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="subject"
+                        name="subject"
+                        placeholder="{{ form_content.subject_placeholder }}"
+                        required=""
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-12">
+                    <div class="form-group">
+                      <label for="message">{{ form_content.message_label }}</label>
+                      <textarea
+                        class="form-control"
+                        name="message"
+                        id="message"
+                        rows="5"
+                        placeholder="{{ form_content.message_placeholder }}"
+                        required=""
+                      ></textarea>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-12 text-center">
+                    <button type="submit" value="submit" class="btn primary-btn">
+                      <i class="ti-send mr-2"></i>
+                      {{ form_content.submit_button_text }}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% if faq_items %}
+        <div class="row mt-5">
+          <div class="col-lg-12">
+            <div class="main_title">
+              <h2 class="mb-3">{{ ui_global.contact_faq_title }}</h2>
+              <p>{{ ui_global.contact_faq_subtitle }}</p>
+            </div>
+          </div>
+          {% for faq in faq_items|slice:":4" %}
+          <div class="col-md-6">
+            <div class="kvc-faq-item">
+              <h5>{{ faq.question }}</h5>
+              <p class="mb-0">{{ faq.answer }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </section>
+    <!--================Contact Area =================-->
+{% endblock %}
+
+{% block after_footer %}
+<!--================Contact Success and Error message Area =================-->
+    <div id="success" class="modal modal-message fade" role="dialog">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button
+              type="button"
+              class="close"
+              data-dismiss="modal"
+              aria-label="Close"
+            >
+              <i class="ti-close"></i>
+            </button>
+            <h2>{{ modal_messages.success_title }}</h2>
+            <p>{{ modal_messages.success_message }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modals error -->
+
+    <div id="error" class="modal modal-message fade" role="dialog">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button
+              type="button"
+              class="close"
+              data-dismiss="modal"
+              aria-label="Close"
+            >
+              <i class="ti-close"></i>
+            </button>
+            <h2>{{ modal_messages.error_title }}</h2>
+            <p>{{ modal_messages.error_message }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!--================End Contact Success and Error message Area =================-->
+
+<script>
+// Get CSRF token using Django's method
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+const csrftoken = getCookie('csrftoken');
+const sendingLabel = '{{ ui_global.contact_sending_label|default:"Sending..."|escapejs }}';
+const fallbackErrorLabel = '{{ ui_global.contact_generic_error|default:"An error occurred. Please try again."|escapejs }}';
+
+document.getElementById('contactForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    
+    // Show loading state
+    submitBtn.innerHTML = '<i class="ti-reload mr-2"></i>' + sendingLabel;
+    submitBtn.disabled = true;
+    
+    fetch('{% url "pages:contact" %}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': csrftoken,
+        },
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+        
+        if (data.status === 'success') {
+            // Show success modal
+            $('#success').modal('show');
+            // Reset form
+            document.getElementById('contactForm').reset();
+        } else {
+            // Show error modal
+            $('#error .modal-header p').text(data.message);
+            $('#error').modal('show');
+        }
+    })
+    .catch(error => {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+        console.error('Error:', error);
+        
+        // Show error modal
+        $('#error .modal-header p').text(fallbackErrorLabel);
+        $('#error').modal('show');
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% load static %}
+{% load image_fallbacks %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    
+    <meta name="description" content="{% block meta_description %}{{ site.default_meta_description }}{% endblock %}" />
+    <link rel="icon" href="{{ site.favicon|image_fallback:'favicon' }}" type="image/png" />
+    
+    <title>{% block title %}{{ site.site_name }}{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family={{ ui_global.font_heading|default:'Inter'|urlencode }}:wght@400;500;600;700;800&family={{ ui_global.font_body|default:'Roboto'|urlencode }}:wght@400;500;600;700&family={{ ui_global.font_button|default:'Poppins'|urlencode }}:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/themify-icons.css' %}" />
+    <link rel="stylesheet" href="{% static 'vendors/owl-carousel/owl.carousel.min.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <style>
+      :root {
+        --kvc-primary-color: {{ theme.primary_color|default:"#2B54A2" }};
+        --kvc-secondary-color: {{ theme.secondary_color|default:"#EFF3FA" }};
+        --kvc-accent-color: {{ theme.accent_color|default:"#F58220" }};
+        --kvc-heading-font: {{ ui_global.font_heading|default:"Inter" }}, "Inter", "Roboto", "Poppins", sans-serif;
+        --kvc-body-font: {{ ui_global.font_body|default:"Roboto" }}, "Roboto", "Inter", "Poppins", sans-serif;
+        --kvc-button-font: {{ ui_global.font_button|default:"Poppins" }}, "Poppins", "Inter", "Roboto", sans-serif;
+        --kvc-radius-sm: 8px;
+        --kvc-radius-md: 12px;
+        --kvc-radius-lg: 16px;
+        --kvc-shadow-sm: 0 2px 8px rgba(16, 24, 40, 0.08);
+        --kvc-shadow-md: 0 10px 24px rgba(16, 24, 40, 0.12);
+        --kvc-shadow-lg: 0 18px 40px rgba(16, 24, 40, 0.16);
+        --kvc-space-xs: 0.5rem;
+        --kvc-space-sm: 0.75rem;
+        --kvc-space-md: 1rem;
+        --kvc-space-lg: 1.5rem;
+        --kvc-space-xl: 2rem;
+        --kvc-space-2xl: 3rem;
+        --kvc-primary-hover: #1d3f84;
+        --kvc-primary-active: #16316a;
+        --kvc-primary-light: #e9eef8;
+        --kvc-primary-ultra-light: #f4f7fd;
+        --kvc-secondary-hover: #dbe3f4;
+        --kvc-secondary-active: #cfdcf1;
+        --kvc-secondary-light: #f6f8fc;
+        --kvc-secondary-dark: #1f315a;
+        --kvc-accent-hover: #d86d16;
+        --kvc-accent-active: #c36213;
+        --kvc-accent-light: #fff2e7;
+        --kvc-neutral-50: #ffffff;
+        --kvc-neutral-100: #f8f9fa;
+        --kvc-neutral-200: #e9ecef;
+        --kvc-neutral-300: #dee2e6;
+        --kvc-neutral-400: #ced4da;
+        --kvc-neutral-500: #adb5bd;
+        --kvc-neutral-600: #6c757d;
+        --kvc-neutral-700: #495057;
+        --kvc-neutral-800: #343a40;
+        --kvc-neutral-900: #212529;
+        
+        --kvc-success: #28a745;
+        --kvc-warning: #ffc107;
+        --kvc-danger: #dc3545;
+        --kvc-info: #17a2b8;
+        --kvc-text-primary: var(--kvc-neutral-900);
+        --kvc-text-secondary: var(--kvc-neutral-600);
+        --kvc-text-muted: var(--kvc-neutral-500);
+        --kvc-border-color: var(--kvc-neutral-300);
+        --kvc-background-light: var(--kvc-neutral-100);
+        --kvc-background-white: var(--kvc-neutral-50);
+      }
+      {% if theme %}
+      {{ theme.custom_css|safe }}
+      {% endif %}
+    </style>
+    {% block extra_css %}{% endblock %}
+  </head>
+
+  <body class="kvc-ui {{ theme.body_class|default:'' }}">
+    {% include "includes/navbar.html" %}
+
+    {% block content %}{% endblock %}
+
+    {% include "partials/footer.html" %}
+
+    {% block after_footer %}{% endblock %}
+
+    <script src="{% static 'js/jquery-3.2.1.min.js' %}"></script>
+    <script src="{% static 'js/popper.js' %}"></script>
+    <script src="{% static 'js/bootstrap.min.js' %}"></script>
+    <script src="{% static 'vendors/nice-select/js/jquery.nice-select.min.js' %}"></script>
+    <script src="{% static 'vendors/owl-carousel/owl.carousel.min.js' %}"></script>
+    <script src="{% static 'js/owl-carousel-thumb.min.js' %}"></script>
+    <script src="{% static 'js/newsletter-subscribe.js' %}"></script>
+    {% if show_gmaps %}
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCjCGmQ0Uq4exrzdcL6rvxywDDOvfAu6eE"></script>
+    <script src="{% static 'js/gmaps.min.js' %}"></script>
+    {% endif %}
+    <script src="{% static 'js/theme.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

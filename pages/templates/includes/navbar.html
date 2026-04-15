@@ -1,0 +1,98 @@
+{% load static %}
+{% load image_fallbacks %}
+{% load navigation_tags %}
+<header class="header_area{% if header_white %} white-header{% endif %}">
+  <div class="kvc-utility-bar">
+    <div class="container d-flex flex-wrap align-items-center justify-content-center">
+      <ul class="kvc-top-meta list-unstyled d-flex mb-0 justify-content-center">
+        {% for item in utility_bar_items %}
+        <li>
+          <i class="{{ item.icon_class }}"></i>
+          {% if item.item_type == 'email' %}
+            <a href="{{ item.get_redirect_url }}">{{ item.label }}</a>
+          {% elif item.item_type == 'location' %}
+            <a href="{{ item.get_redirect_url }}" target="_blank">{{ item.label }}</a>
+          {% elif item.item_type == 'phone' %}
+            <a href="{{ item.get_redirect_url }}">{{ item.label }}</a>
+          {% else %}
+            <a href="{{ item.get_redirect_url }}" {% if item.url %}target="_blank"{% endif %}>{{ item.label }}</a>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      <ul class="kvc-audience-shortcuts list-unstyled d-flex mb-0 justify-content-center">
+        {% for shortcut in audience_shortcuts|slice:":3" %}
+        {% resolve_nav_url shortcut.url_name as shortcut_url %}
+        <li><a href="{{ shortcut_url }}">{{ shortcut.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="main_menu">
+    <div class="search_input" id="search_input_box">
+      <div class="container">
+        <form class="d-flex justify-content-between" method="get" action="">
+          <input
+            type="text"
+            class="form-control"
+            id="search_input"
+            placeholder="{{ ui_global.search_placeholder }}"
+          />
+          <button type="submit" class="btn"></button>
+          <span
+            class="ti-close"
+            id="close_search"
+            title="{{ ui_global.search_close_title }}"
+          ></span>
+        </form>
+      </div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg navbar-light">
+      <div class="container">
+        <a class="navbar-brand nav-brand-kvc{% if not site.logo_alt %} logo_h{% endif %}" href="{% url 'pages:home' %}">
+          {% if site.logo_alt %}
+            <img class="logo-2 nav-logo-kvc" src="{{ site.logo_alt|image_fallback:'logo' }}" alt="{{ site.site_name }}"/>
+          {% else %}
+            <img class="nav-logo-kvc" src="{{ site.logo|image_fallback:'logo' }}" alt="{{ site.site_name }}"/>
+          {% endif %}
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-toggle="collapse"
+          data-target="#navbarSupportedContent"
+          aria-controls="navbarSupportedContent"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="icon-bar"></span> <span class="icon-bar"></span>
+          <span class="icon-bar"></span>
+        </button>
+        <div
+          class="collapse navbar-collapse offset"
+          id="navbarSupportedContent"
+        >
+          <ul class="nav navbar-nav menu_nav ml-auto">
+            {% if nav_items %}
+              {% for item in nav_items %}
+              {% resolve_nav_url item.url_name as item_url %}
+              <li class="nav-item{% if active_nav and active_nav in item.url_name %} active{% endif %}">
+                <a class="nav-link" href="{{ item_url }}">{{ item.title }}</a>
+              </li>
+              {% endfor %}
+            {% endif %}
+          </ul>
+          <div class="kvc-header-ctas d-flex align-items-center">
+            {% for cta in primary_ctas|slice:":2" %}
+            {% resolve_nav_url cta.url_name as cta_url %}
+            <a href="{{ cta_url }}" class="kvc-header-cta {% if cta.cta_type == 'secondary' %}kvc-header-cta--outline{% elif cta.cta_type == 'accent' %}kvc-header-cta--accent{% else %}kvc-header-cta--primary{% endif %}">
+              {{ cta.title }}
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>

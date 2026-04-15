@@ -1,0 +1,11 @@
+{% extends "admin/change_list.html" %}
+
+{% block object-tools-items %}
+  <li>
+    <a href="{% url 'admin:pages_newslettersubscriber_export_all' %}" class="historylink">Export all CSV</a>
+  </li>
+  <li>
+    <a href="{% url 'admin:pages_newslettersubscriber_import_csv' %}" class="addlink">Import CSV</a>
+  </li>
+  {{ block.super }}
+{% endblock %}

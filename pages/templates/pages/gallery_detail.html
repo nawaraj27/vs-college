@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% load static %}
+{% load image_fallbacks %}
+{% load navigation_tags %}
+
+{% block title %}{{ gallery_item.title }} | {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<section class="banner_area">
+  {% get_image_with_fallback hero.background_image 'hero' as hero_bg %}
+  <div class="banner_inner d-flex align-items-center dynamic-hero-bg" style="--hero-bg-image: url('{{ hero_bg }}');">
+    <div class="overlay"></div>
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-7">
+          <div class="banner_content text-center">
+            <h2>{{ gallery_item.title }}</h2>
+            <p class="text-white mb-3">{{ gallery_item.caption|default:gallery_item.description|truncatewords:25 }}</p>
+            <div class="page_link">
+              <a href="{% url 'pages:home' %}">{{ ui.home_breadcrumb }}</a>
+              <a href="{% url 'pages:gallery' %}">{{ ui.gallery_breadcrumb }}</a>
+              <a href="#">{{ gallery_item.title }}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="gallery_detail_area section_gap">
+  <div class="container">
+    <!-- Gallery Header -->
+    <div class="gallery-header mb-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap">
+        <div class="gallery-info">
+          <h3 class="gallery-title">{{ gallery_item.title }}</h3>
+          <div class="gallery-meta-info">
+            <span class="text-muted">{{ gallery_pages.paginator.count }} {{ gallery_pages.paginator.count|pluralize:"Photo,Photos" }}</span>
+            <span class="gallery-category">{{ gallery_item.category.name }}</span>
+            {% if gallery_item.event_date %}
+            <span class="gallery-date"><i class="ti-calendar"></i> {{ gallery_item.event_date|date:"M d, Y" }}</span>
+            {% endif %}
+          </div>
+          {% if gallery_item.description %}
+          <p class="gallery-description">{{ gallery_item.description }}</p>
+          {% endif %}
+        </div>
+        <div class="gallery-actions">
+        
+        </div>
+      </div>
+    </div>
+
+    <!-- Tags -->
+    {% if gallery_item.tags.all %}
+    <div class="gallery-tags-section mb-4">
+      <div class="d-flex flex-wrap gap-2">
+        {% for tag in gallery_item.tags.all %}
+          <span class="tag-chip">#{{ tag.name }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Gallery Pages Grid -->
+    <div class="gallery-pages-grid">
+      <div class="row">
+        {% for page in gallery_pages %}
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+          <article class="gallery-page-card">
+            <div class="gallery-page-media">
+              <button
+                type="button"
+                class="gallery-media-trigger"
+                data-media-type="image"
+                data-media-src="{{ page.image|image_fallback:'gallery' }}"
+                data-media-title="{{ page.title|default:gallery_item.title }}"
+                aria-label="View full size: {{ page.title|default:gallery_item.title }}"
+              >
+                <img src="{{ page.image|image_fallback:'gallery' }}" alt="{{ page.alt_text|default:page.title|default:gallery_item.title }}" loading="lazy" class="gallery-page-thumb">
+              </button>
+            </div>
+            <div class="gallery-page-info">
+              {% if page.title %}
+              <h6 class="gallery-page-title">{{ page.title }}</h6>
+              {% endif %}
+              {% if page.caption %}
+              <p class="gallery-page-caption">{{ page.caption }}</p>
+              {% endif %}
+            </div>
+          </article>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center">
+          <div class="no-results">
+            <i class="ti-image kvc-empty-icon"></i>
+            <h4 class="mt-3">No photos found</h4>
+            <p class="text-muted">This gallery doesn't have any photos yet.</p>
+            <a href="{% url 'pages:gallery' %}" class="btn btn-primary mt-2">Browse Other Galleries</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if gallery_pages.paginator.num_pages > 1 %}
+    <nav class="mt-5" aria-label="Gallery Pages Pagination">
+      <ul class="pagination justify-content-center">
+        {% if gallery_pages.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ gallery_pages.previous_page_number }}">
+            <i class="ti-arrow-left"></i> Previous
+          </a>
+        </li>
+        {% endif %}
+        
+        {% for n in gallery_pages.paginator.page_range %}
+          {% if n == gallery_pages.number %}
+          <li class="page-item active"><span class="page-link">{{ n }}</span></li>
+          {% elif n >= gallery_pages.number|add:'-2' and n <= gallery_pages.number|add:'2' %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ n }}">{{ n }}</a>
+          </li>
+          {% endif %}
+        {% endfor %}
+        
+        {% if gallery_pages.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ gallery_pages.next_page_number }}">
+            Next <i class="ti-arrow-right"></i>
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+
+    <!-- Related Galleries -->
+    <div class="related-galleries mt-5">
+      <h4 class="section-title">{{ section_labels.related_galleries_title }}</h4>
+      <div class="row">
+        {% for related_item in related_galleries %}
+        <div class="col-lg-4 col-md-6 mb-3">
+          <a href="{% url 'pages:gallery_detail' related_item.slug %}" class="related-gallery-card">
+            <div class="related-gallery-media">
+              <img src="{{ related_item.cover_image|image_fallback:'gallery' }}" alt="{{ related_item.alt_text|default:related_item.title }}" loading="lazy">
+            </div>
+            <div class="related-gallery-info">
+              <h6>{{ related_item.title }}</h6>
+              <span class="related-gallery-count">{{ related_item.pages.count }} photos</span>
+            </div>
+          </a>
+        </div>
+        {% empty %}
+        <div class="col-12">
+          <p class="text-muted">{{ section_labels.no_related_galleries }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="gallery-cta mt-5">
+      <h3>{{ page_content.cta_title }}</h3>
+      <p>{{ page_content.cta_description }}</p>
+      <div class="d-flex flex-wrap justify-content-center">
+        {% resolve_nav_url page_content.cta_primary_url as gallery_primary_cta_url %}
+        {% resolve_nav_url page_content.cta_secondary_url as gallery_secondary_cta_url %}
+        <a href="{{ gallery_primary_cta_url }}" class="primary-btn mr-3 mb-2">{{ page_content.cta_primary_text }}</a>
+        <a href="{{ gallery_secondary_cta_url }}" class="primary-btn2 mb-2">{{ page_content.cta_secondary_text }}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Lightbox Modal -->
+<div id="galleryLightbox" class="gallery-lightbox" aria-hidden="true" role="dialog" aria-label="Media preview">
+  <button type="button" class="gallery-lightbox-close" aria-label="Close preview">&times;</button>
+  <div class="gallery-lightbox-content" id="galleryLightboxContent"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function() {
+    var lightbox = document.getElementById("galleryLightbox");
+    var content = document.getElementById("galleryLightboxContent");
+    var closeBtn = document.querySelector(".gallery-lightbox-close");
+
+    function closeLightbox() {
+      lightbox.setAttribute("aria-hidden", "true");
+      lightbox.classList.remove("open");
+      content.innerHTML = "";
+    }
+
+    document.querySelectorAll(".gallery-media-trigger").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var type = btn.getAttribute("data-media-type");
+        var src = btn.getAttribute("data-media-src");
+        var title = btn.getAttribute("data-media-title") || "Media";
+
+        if (type === "youtube") {
+          content.innerHTML = '<iframe src="' + src + '" title="' + title + '" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';
+        } else {
+          content.innerHTML = '<img src="' + src + '" alt="' + title + '">';
+        }
+
+        lightbox.setAttribute("aria-hidden", "false");
+        lightbox.classList.add("open");
+      });
+    });
+
+    closeBtn.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", function(e) {
+      if (e.target === lightbox) {
+        closeLightbox();
+      }
+    });
+
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Escape" && lightbox.classList.contains("open")) {
+        closeLightbox();
+      }
+    });
+  })();
+</script>
+{% endblock %}

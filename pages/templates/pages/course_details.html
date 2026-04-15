@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ course.title }} | {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<section class="banner_area">
+  <div class="banner_inner d-flex align-items-center dynamic-hero-bg"
+       style="--hero-bg-image: url('/static/img/fallbackImage/hero-default.jpg');">
+    <div class="overlay"></div>
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-6">
+          <div class="banner_content text-center">
+            <h2>{{ course.title }}</h2>
+            <div class="page_link">
+              <a href="{% url 'pages:home' %}">{{ breadcrumbs.home }}</a>
+              <a href="{% url 'pages:courses' %}">{{ breadcrumbs.courses }}</a>
+              <a href="{% url 'pages:course_detail' course.slug %}">{{ breadcrumbs.current }}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="course_details_area section_gap">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 course_details_left">
+                <div class="main_image">
+                    {% if course.image %}
+                        <img class="img-fluid" src="{{ course.image.url }}" alt="{{ course.title }}">
+                    {% endif %}
+                </div>
+                <div class="content_wrapper mt-5">
+                    <h3 class="title">{{ ui.label_course_description }}</h3>
+                    <div class="content">
+                        {{ course.description|safe }}
+                    </div>
+                </div>
+
+                <!-- Debug: {{ semesters|length }} semesters found -->
+                {% if semesters %}
+                <div class="semester_curriculum mt-5">
+                    <h3 class="title">Semester Curriculum</h3>
+
+                    <!-- Semester Tabs -->
+                    <div class="semester-tabs mt-4">
+                        <ul class="nav nav-tabs" id="semesterTabs" role="tablist">
+                            {% for semester in semesters %}
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link {% if forloop.first %}active{% endif %}"
+                                        id="semester-{{ semester.semester_number }}-tab"
+                                        data-toggle="tab"
+                                        data-target="#semester-{{ semester.semester_number }}"
+                                        type="button"
+                                        role="tab"
+                                        aria-controls="semester-{{ semester.semester_number }}"
+                                        aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
+                                    {{ semester.name }}
+                                </button>
+                            </li>
+                            {% endfor %}
+                        </ul>
+
+                        <!-- Tab Content -->
+                        <div class="tab-content mt-4" id="semesterTabsContent">
+                            {% for semester in semesters %}
+                            <div class="tab-pane fade {% if forloop.first %}show active{% endif %}"
+                                 id="semester-{{ semester.semester_number }}"
+                                 role="tabpanel"
+                                 aria-labelledby="semester-{{ semester.semester_number }}-tab">
+
+                                {% if semester.active_subjects %}
+                                <div class="row">
+                                    {% for subject in semester.active_subjects %}
+                                    <div class="col-lg-6 col-md-6 mb-4">
+                                        <div class="subject-card">
+                                            <div class="subject-header">
+                                                <div class="subject-code">{{ subject.code }}</div>
+                                                <div class="subject-credits">{{ subject.credits }} Credits</div>
+                                            </div>
+                                            <div class="subject-body">
+                                                <h5 class="subject-title">{{ subject.name }}</h5>
+                                                {% if subject.description %}
+                                                <p class="subject-description">{{ subject.description }}</p>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <div class="text-center py-4">
+                                    <p class="text-muted">No subjects available for this semester yet.</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-4 right-contents">
+                <ul>
+                    {% for field in course_fields %}
+                    <li>
+                        <a class="justify-content-between d-flex" href="#">
+                            <p>{{ field.label }}</p>
+                            <span class="or">{{ field.value }}</span>
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <a href="{% url 'pages:contact' %}" class="primary-btn2 text-uppercase enroll rounded-0 text-white w-100">
+                    {{ ui.button_enroll }}
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load static %}
+{% load image_fallbacks %}
+
+{% block title %}{{ ui.admission_page_title }} | {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<section class="banner_area">
+  {% get_image_with_fallback hero.background_image 'hero' as hero_bg %}
+  <div class="banner_inner d-flex align-items-center dynamic-hero-bg"
+       style="--hero-bg-image: url('{{ hero_bg }}');">
+    <div class="overlay"></div>
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-6">
+          <div class="banner_content text-center">
+            <h2>{{ current_page.title }}</h2>
+            {% if breadcrumbs %}
+            <div class="page_link">
+              <a href="{% url 'pages:home' %}">{{ breadcrumbs.home }}</a>
+              <a href="{% url 'pages:admission_open' %}">{{ breadcrumbs.current }}</a>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="blog_area section_gap">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-12">
+                <div class="main_title">
+                    <h2 class="mb-3">{{ sections.intake_list.title }}</h2>
+                    <p>{{ sections.intake_list.sub_title }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            {% for program in open_programs %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="single_course d-flex flex-column h-100 shadow-sm border">
+                    <div class="course_head media-frame-md">
+                        {% get_image_with_fallback program.image 'course' as program_img %}
+                        <img class="img-fluid media-fit-cover" src="{{ program_img }}" alt="{{ program.title }}">
+                    </div>
+                    <div class="course_content p-4 d-flex flex-column flex-grow-1">
+                        <span class="tag mb-2 d-inline-block">{{ program.faculty.name }}</span>
+                        <h4 class="mb-3">
+                            <a href="{% url 'pages:course_detail' program.slug %}" class="text-dark">{{ program.title }}</a>
+                        </h4>
+                        <p class="text-muted small mb-4">
+                            {{ program.summary|truncatewords:25 }}
+                        </p>
+                        
+                        <div class="admission_meta mt-auto pt-3 border-top">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="duration">
+                                    <i class="ti-time mr-2 text-primary"></i>
+                                    <span>{{ program.duration }}</span>
+                                </div>
+                            </div>
+                            
+                            {% if program.current_intake %}
+                            <div class="admission_dates small d-flex justify-content-between text-muted mb-3">
+                                <span><strong>Starts:</strong> {{ program.current_intake.start_date|date:"d M" }}</span>
+                                <span><strong>Deadline:</strong> {{ program.current_intake.end_date|date:"d M" }}</span>
+                            </div>
+                            {% endif %}
+
+                            <a href="{% url 'pages:admission_details' %}" class="primary-btn w-100 text-center">
+                                {{ ui.btn_apply_label }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

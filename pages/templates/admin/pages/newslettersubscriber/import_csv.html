@@ -1,0 +1,12 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+  <h1>{{ title }}</h1>
+  <p>CSV columns: <code>email,name,is_active</code></p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="default">Import</button>
+    <a href="{% url 'admin:pages_newslettersubscriber_changelist' %}" class="button">Cancel</a>
+  </form>
+{% endblock %}

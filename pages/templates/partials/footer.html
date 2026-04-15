@@ -1,0 +1,75 @@
+{% load static %}
+{% load navigation_tags %}
+<footer class="footer-area section_gap">
+  <div class="container">
+    <div class="row footer-top-row">
+      {% for section in footer_sections %}
+      <div class="col-lg-4 col-md-6 single-footer-widget">
+        <h4>{{ section.title }}</h4>
+        {% for item in section.items.all %}
+        {% if item.is_active %}
+          {% if item.item_type == 'text' %}
+            <p class="mb-1">{{ item.label }}</p>
+          {% elif item.item_type == 'phone' %}
+            <p class="mb-1">
+              <a href="tel:{{ item.content }}" class="footer-link">{{ item.label }}</a>
+            </p>
+          {% elif item.item_type == 'email' %}
+            <p class="mb-1">
+              <a href="mailto:{{ item.content }}" class="footer-link">{{ item.label }}</a>
+            </p>
+          {% elif item.item_type == 'link' %}
+            {% resolve_nav_url item.content as link_url %}
+            <p class="mb-1">
+              <a href="{{ link_url }}" class="footer-link">{{ item.label }}</a>
+            </p>
+          {% elif item.item_type == 'external_link' %}
+            <p class="mb-1">
+              <a href="{{ item.content }}" target="_blank" class="footer-link">{{ item.label }}</a>
+            </p>
+          {% endif %}
+        {% endif %}
+        {% endfor %}
+      </div>
+      {% endfor %}
+
+      <div class="col-lg-4 col-md-6 single-footer-widget">
+        <h4>{{ ui_global.footer_cta_title }}</h4>
+        <p>{{ ui_global.footer_cta_text }}</p>
+        <div class="kvc-footer-cta-group">
+          {% for cta in primary_ctas %}
+          {% resolve_nav_url cta.url_name as cta_url %}
+          <a href="{{ cta_url }}" class="{% if cta.cta_type == 'secondary' %}primary-btn2{% elif cta.cta_type == 'accent' %}kvc-btn-accent{% else %}primary-btn{% endif %}">
+            {{ cta.title }}
+          </a>
+          {% endfor %}
+        </div>
+        <div class="form-wrap mt-3" id="newsletter_signup">
+          <form action="{% url 'pages:newsletter_subscribe' %}" method="post" class="subscription-form" id="newsletter-form">
+            {% csrf_token %}
+            <div class="input-group-container">
+              <input class="form-control" name="EMAIL" placeholder="{{ ui_global.placeholder_email }}" required="" type="email" />
+              <button class="click-btn btn btn-default" type="submit"><span>{{ ui_global.btn_subscribe }}</span></button>
+            </div>
+            <small class="newsletter-feedback d-block mt-2 text-white" style="display:none;"></small>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    {% if footer_bottom and footer_bottom.is_active %}
+    <div class="row footer-bottom d-flex justify-content-between">
+      <p class="col-lg-8 col-sm-12 footer-text m-0 text-white">
+        {{ footer_bottom.get_copyright_text|safe }}
+      </p>
+      {% if footer_bottom.show_social_links %}
+      <div class="col-lg-4 col-sm-12 footer-social">
+        {% for social in social_links %}
+        <a href="{{ social.url }}" target="_blank"><i class="{{ social.icon_class }}"></i></a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</footer>

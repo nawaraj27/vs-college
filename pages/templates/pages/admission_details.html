@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% load static %}
+{% load image_fallbacks %}
+{% load navigation_tags %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+{% if hero %}
+<section class="banner_area">
+  {% get_image_with_fallback hero.background_image 'hero' as hero_bg %}
+  <div class="banner_inner d-flex align-items-center dynamic-hero-bg" style="--hero-bg-image: url('{{ hero_bg }}');">
+    <div class="overlay"></div>
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-6">
+          <div class="banner_content text-center">
+            <h2>{{ hero.title }}</h2>
+            <p>{{ hero.subtitle }}</p>
+            {% if breadcrumbs %}
+            <div class="page_link">
+              <a href="{% url 'pages:home' %}">{{ breadcrumbs.home }}</a>
+              <a href="{% url 'pages:admission_details' %}">{{ breadcrumbs.current }}</a>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+<!--================ Start Admission Details Area =================-->
+    <section class="admission_details_area section_gap_top">
+      <div class="container">
+        <div class="row">
+          <!-- Admission Details Content -->
+          <div class="col-lg-8">
+            <div class="admission_details">
+              <div class="admission_header">
+                {% if page_content %}
+                  <h1>{{ page_content.page_title }}</h1>
+                  <p class="admission_subtitle">{{ page_content.page_subtitle }}</p>
+                {% else %}
+                  <h1>Admission Details 2024-2025</h1>
+                  <p class="admission_subtitle">Complete information about admission process, requirements, and important dates</p>
+                {% endif %}
+              </div>
+
+              <!-- Admission Process -->
+              <div class="admission_process">
+                <h3>{% if section_labels.admission_process_title %}{{ section_labels.admission_process_title }}{% else %}Admission Process{% endif %}</h3>
+                <div class="process_list">
+                  {% for step in steps %}
+                  <div class="list_item">
+                    <div class="list_content">
+                      <h4>{{ forloop.counter }}. {{ step.title }}</h4>
+                      <p>{{ step.description }}</p>
+                    </div>
+                  </div>
+                  {% endfor %}
+                  
+                  <!-- Default steps if none in database -->
+                  {% if not steps %}
+                  <div class="list_item">
+                    <div class="list_content">
+                      <h4>1. {% if section_labels.step1_title %}{{ section_labels.step1_title }}{% else %}Online Application{% endif %}</h4>
+                      <p>{% if section_labels.step1_description %}{{ section_labels.step1_description }}{% else %}Fill out the online application form with accurate personal and academic information.{% endif %}</p>
+                    </div>
+                  </div>
+                  <div class="list_item">
+                    <div class="list_content">
+                      <h4>2. {% if section_labels.step2_title %}{{ section_labels.step2_title }}{% else %}Document Submission{% endif %}</h4>
+                      <p>{% if section_labels.step2_description %}{{ section_labels.step2_description }}{% else %}Submit required documents including transcripts, certificates, and identification.{% endif %}</p>
+                    </div>
+                  </div>
+                  <div class="list_item">
+                    <div class="list_content">
+                      <h4>3. {% if section_labels.step3_title %}{{ section_labels.step3_title }}{% else %}Interview & Selection{% endif %}</h4>
+                      <p>{% if section_labels.step3_description %}{{ section_labels.step3_description }}{% else %}Attend personal interview and receive admission decision.{% endif %}</p>
+                    </div>
+                  </div>
+                  {% endif %}
+                </div>
+              </div>
+
+              <!-- Eligibility Criteria -->
+              <div class="eligibility_criteria">
+                <h3>{% if section_labels.eligibility_criteria_title %}{{ section_labels.eligibility_criteria_title }}{% else %}Eligibility Criteria{% endif %}</h3>
+                <div class="criteria_list">
+                  {% for criteria in eligibility_criteria %}
+                  <div class="criteria_item">
+                    <h4>{{ criteria.title }}</h4>
+                    <ul>
+                      {% for item in criteria.get_content_list %}
+                      <li>{{ item }}</li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <!-- Required Documents -->
+              <div class="required_documents">
+                <h3>{{ section_labels.required_documents_title }}</h3>
+                <div class="documents_list">
+                  {% for doc in required_documents %}
+                  <div class="doc_item">
+                    <span>{{ doc.name }}</span>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sidebar -->
+          <div class="col-lg-4">
+            <div class="admission_sidebar">
+              <!-- Important Dates -->
+              <div class="sidebar_widget important_dates">
+                <h4 class="widget_title">{{ section_labels.important_dates_title }}</h4>
+                <div class="dates_list">
+                  {% for date_item in important_dates %}
+                  <div class="date_item">
+                    <span class="date_label">{{ date_item.label }}:</span>
+                    <span class="date_value">{{ date_item.date_value }}</span>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <!-- Quick Links -->
+              <div class="sidebar_widget quick_links">
+                <h4 class="widget_title">{{ section_labels.quick_links_title }}</h4>
+                <ul class="links_list">
+                  {% for link in quick_links_general %}
+                    {% if link.is_download %}
+                      <li><a href="{% if link.is_external %}{{ link.url }}{% else %}{% static link.url %}{% endif %}" {% if link.is_external %}target="_blank"{% endif %} {% if link.is_download %}download{% endif %}>{{ link.title }}</a></li>
+                    {% else %}
+                      <li><a href="{{ link.url }}" {% if link.is_external %}target="_blank"{% endif %}>{{ link.title }}</a></li>
+                    {% endif %}
+                  {% endfor %}
+                </ul>
+              </div>
+
+              <!-- Apply Now Button -->
+              <div class="sidebar_widget apply_widget">
+                <a href="{% url 'pages:contact' %}" class="primary-btn btn-block">{{ section_labels.contact_button }}</a>
+              </div>
+
+              <div class="sidebar_widget quick_links">
+                <h4 class="widget_title">{{ section_labels.documents_title }}</h4>
+                <ul class="links_list">
+                  {% for link in quick_links_documents %}
+                    {% if link.is_download %}
+                      <li><a href="{% if link.is_external %}{{ link.url }}{% else %}{% static link.url %}{% endif %}" {% if link.is_external %}target="_blank"{% endif %} {% if link.is_download %}download{% endif %}>{{ link.title }}</a></li>
+                    {% else %}
+                      <li><a href="{{ link.url }}" {% if link.is_external %}target="_blank"{% endif %}>{{ link.title }}</a></li>
+                    {% endif %}
+                  {% endfor %}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!--================ End Admission Details Area =================-->
+{% endblock %}
